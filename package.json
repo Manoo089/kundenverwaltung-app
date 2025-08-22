@@ -7,7 +7,12 @@
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
-    "prettier": "prettier --write ."
+    "prettier": "prettier --write .",
+    "migrate:dev": "prisma migrate dev",
+    "migrate:init": "prisma migrate dev --name init",
+    "prisma:studio": "prisma studio",
+    "prisma:generate": "prisma generate",
+    "prisma:seed": "tsx src/db/seed.ts"
   },
   "dependencies": {
     "@chakra-ui/react": "^3.24.2",
