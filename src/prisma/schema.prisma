@@ -1,0 +1,86 @@
+generator client {
+  provider = "prisma-client-js"
+  previewFeatures = ["driverAdapters"]
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+    userId          String      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+    email           String      @unique(map: "user_email_idx")
+    emailVerified   DateTime?   @db.Timestamptz(6)
+    name            String?
+    password        String?
+    address         Json?       @db.Json
+    phone           String?
+
+    createdAt DateTime @default(now())@db.Timestamptz(6)
+    updatedAt DateTime @updatedAt
+
+    createdCustomers Customer[] @relation("CreatedBy")
+    createdInvoices  Invoice[]  @relation("CreatedBy")
+}
+
+
+model Customer {
+    customerId        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+
+    // Basic Info
+    name        String
+    email       String?   @unique(map: "customer_email_idx")
+    phone       String?
+
+    // Address
+    address     Json?     @db.Json
+
+    // Business Info
+    companyName String?
+    taxId       String?     // Steuernummer
+    vatId       String?     // Umsatzsteuer-ID
+
+    // Additional Info
+    notes       String?     // Interne Notizen
+
+    // Timestamps
+    createdAt   DateTime @default(now()) @db.Timestamptz(6)
+    updatedAt   DateTime @updatedAt
+
+    // Relations
+    invoices    Invoice[]
+    createdBy   User?     @relation("CreatedBy", fields: [createdById], references: [userId])
+    createdById String?
+
+    @@map("customers")
+}
+
+model Invoice {
+    invoiceId        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+
+    // Basic Info
+    invoiceNumber    String   @unique(map: "invoice_number_idx")
+    dateIssued       DateTime @db.Timestamptz(6)
+    dueDate          DateTime @db.Timestamptz(6)
+
+    // Amounts
+    totalAmount      Float
+    taxAmount        Float?
+    netAmount        Float?
+
+    // Status
+    status           String   // e.g., "draft", "sent", "paid", "overdue"
+
+    // Relations
+    customer         Customer @relation(fields: [customerId], references: [customerId])
+    customerId       String
+
+    createdBy        User?     @relation("CreatedBy", fields: [createdById], references: [userId])
+    createdById      String?
+
+    createdAt        DateTime @default(now()) @db.Timestamptz(6)
+    updatedAt        DateTime @updatedAt
+
+    @@map("invoices")
+}
